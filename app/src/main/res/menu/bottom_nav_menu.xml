@@ -3,17 +3,21 @@
     <item
         android:id="@+id/nav_home"
         android:icon="@drawable/ic_home"
-        android:title="@string/nav_home" />
+        android:title="Home" />
     <item
-        android:id="@+id/nav_search"
-        android:icon="@drawable/ic_search"
-        android:title="@string/nav_search" />
+        android:id="@+id/nav_music"
+        android:icon="@drawable/ic_music_note"
+        android:title="Music" />
     <item
-        android:id="@+id/nav_library"
-        android:icon="@drawable/ic_library"
-        android:title="@string/nav_library" />
+        android:id="@+id/nav_video"
+        android:icon="@drawable/ic_video"
+        android:title="Video" />
     <item
-        android:id="@+id/nav_browser"
-        android:icon="@drawable/ic_web"
-        android:title="@string/nav_browser" />
+        android:id="@+id/nav_connections"
+        android:icon="@drawable/ic_link"
+        android:title="Connections" />
+    <item
+        android:id="@+id/nav_profile"
+        android:icon="@drawable/ic_person"
+        android:title="Profile" />
 </menu>

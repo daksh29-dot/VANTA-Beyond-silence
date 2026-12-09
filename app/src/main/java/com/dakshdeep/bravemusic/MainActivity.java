@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.Toast;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
@@ -21,6 +20,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.dakshdeep.bravemusic.data.repository.LibraryRepository;
+import com.dakshdeep.bravemusic.data.repository.MediaCatalog;
 import com.dakshdeep.bravemusic.data.repository.PreferenceManager;
 import com.dakshdeep.bravemusic.databinding.ActivityMainBinding;
 import com.dakshdeep.bravemusic.models.NowPlaying;
@@ -28,22 +28,26 @@ import com.dakshdeep.bravemusic.playback.PlaybackCoordinator;
 import com.dakshdeep.bravemusic.playback.PlaybackSource;
 import com.dakshdeep.bravemusic.playback.SourceRouter;
 import com.dakshdeep.bravemusic.ui.browser.BrowserFragment;
+import com.dakshdeep.bravemusic.ui.connections.ConnectionsFragment;
 import com.dakshdeep.bravemusic.ui.home.HomeFragment;
 import com.dakshdeep.bravemusic.ui.library.LibraryFragment;
 import com.dakshdeep.bravemusic.ui.onboarding.OnboardingFragment;
 import com.dakshdeep.bravemusic.ui.player.PlayerFragment;
-import com.dakshdeep.bravemusic.ui.search.SearchFragment;
+import com.dakshdeep.bravemusic.ui.profile.ProfileFragment;
 import com.dakshdeep.bravemusic.ui.settings.SettingsFragment;
 import com.dakshdeep.bravemusic.ui.video.NativeVideoActivity;
+import com.dakshdeep.bravemusic.ui.video.VideoFragment;
 import com.dakshdeep.bravemusic.utils.ArtworkLoader;
 
 public class MainActivity extends AppCompatActivity {
 
     private static final String STATE_SELECTED_TAB = "selected_tab_id";
     private static final String TAG_HOME = "tab_home";
-    private static final String TAG_SEARCH = "tab_search";
-    private static final String TAG_LIBRARY = "tab_library";
-    private static final String TAG_BROWSER = "tab_browser";
+    private static final String TAG_MUSIC = "tab_music";
+    private static final String TAG_VIDEO = "tab_video";
+    private static final String TAG_CONNECTIONS = "tab_connections";
+    private static final String TAG_PROFILE = "tab_profile";
+    private static final String TAG_BROWSER = "overlay_browser";
 
     private ActivityMainBinding binding;
     private PlaybackCoordinator coordinator;
@@ -59,7 +63,6 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Ensure Room DB + seeded bookmarks initialize immediately
         LibraryRepository.getInstance(this);
         coordinator = PlaybackCoordinator.getInstance(this);
         coordinator.getNativePlayer().ensureConnected(null);
@@ -69,7 +72,7 @@ public class MainActivity extends AppCompatActivity {
             selectedTabId = savedInstanceState.getInt(STATE_SELECTED_TAB, R.id.nav_home);
         }
 
-        applyFloatingDockInsets();
+        applyBottomDockInsets();
         setupNavigation();
         setupMiniPlayer();
         observePlayback();
@@ -90,7 +93,7 @@ public class MainActivity extends AppCompatActivity {
                 showOnboarding();
             } else {
                 selectedTabId = R.id.nav_home;
-                switchToMainTab(R.id.nav_home, null);
+                switchToMainTab(R.id.nav_home);
             }
         } else {
             suppressNavSelection = true;
@@ -112,15 +115,10 @@ public class MainActivity extends AppCompatActivity {
         coordinator.getExternalSessionRepo().checkPermissionAndRefresh();
     }
 
-    private void applyFloatingDockInsets() {
-        final ViewGroup.MarginLayoutParams lp =
-                (ViewGroup.MarginLayoutParams) binding.floatingDock.getLayoutParams();
-        final int baseBottomMargin = lp.bottomMargin;
-        ViewCompat.setOnApplyWindowInsetsListener(binding.floatingDock, (v, insets) -> {
+    private void applyBottomDockInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNavContainer, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-            params.bottomMargin = baseBottomMargin + bars.bottom;
-            v.setLayoutParams(params);
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), bars.bottom);
             return insets;
         });
     }
@@ -131,8 +129,9 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             }
             int id = item.getItemId();
-            if (id == R.id.nav_home || id == R.id.nav_search || id == R.id.nav_library || id == R.id.nav_browser) {
-                switchToMainTab(id, null);
+            if (id == R.id.nav_home || id == R.id.nav_music || id == R.id.nav_video
+                    || id == R.id.nav_connections || id == R.id.nav_profile) {
+                switchToMainTab(id);
                 return true;
             }
             return false;
@@ -152,14 +151,48 @@ public class MainActivity extends AppCompatActivity {
         binding.bottomNav.setSelectedItemId(tabId);
     }
 
-    public void openInAppBrowser(@NonNull String url) {
-        if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
-            getSupportFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+    public void launchShowcaseItem(@NonNull MediaCatalog.ShowcaseItem item) {
+        switch (item.actionType) {
+            case NATIVE_VIDEO:
+                Intent intent = new Intent(this, NativeVideoActivity.class);
+                intent.putExtra(NativeVideoActivity.EXTRA_URI, item.uri);
+                intent.putExtra(NativeVideoActivity.EXTRA_TITLE, item.title);
+                startActivity(intent);
+                break;
+            case NATIVE_AUDIO:
+                coordinator.playDirectStream(item.uri, item.title);
+                openFullPlayer();
+                break;
+            case IN_APP_WEB:
+            default:
+                openInAppBrowser(item.uri);
+                break;
         }
-        suppressNavSelection = true;
-        binding.bottomNav.setSelectedItemId(R.id.nav_browser);
-        suppressNavSelection = false;
-        switchToMainTab(R.id.nav_browser, url);
+    }
+
+    public void openInAppBrowser(@NonNull String url) {
+        FragmentManager fm = getSupportFragmentManager();
+        Fragment existing = fm.findFragmentByTag(TAG_BROWSER);
+        if (existing instanceof BrowserFragment) {
+            ((BrowserFragment) existing).loadInput(url);
+            if (!existing.isVisible()) {
+                fm.beginTransaction()
+                        .show(existing)
+                        .addToBackStack("browser")
+                        .commit();
+            }
+            return;
+        }
+        fm.beginTransaction()
+                .setCustomAnimations(
+                        android.R.anim.fade_in,
+                        android.R.anim.fade_out,
+                        android.R.anim.fade_in,
+                        android.R.anim.fade_out
+                )
+                .add(R.id.fragment_container, BrowserFragment.newInstance(url), TAG_BROWSER)
+                .addToBackStack("browser")
+                .commit();
     }
 
     public void clearBrowserSession() {
@@ -201,12 +234,13 @@ public class MainActivity extends AppCompatActivity {
         binding.miniPlayerContainer.setOnClickListener(v -> {
             NowPlaying np = coordinator.getNowPlaying().getValue();
             if (np != null && np.isActive && np.sourceType == PlaybackSource.Type.WEB) {
-                navigateToTab(R.id.nav_browser);
+                openInAppBrowser(np.mediaUri.isEmpty() ? preferenceManager.getLastWebUrl() : np.mediaUri);
             } else {
                 openFullPlayer();
             }
         });
         binding.btnMiniPlayPause.setOnClickListener(v -> coordinator.togglePlayPause());
+        binding.btnMiniNext.setOnClickListener(v -> coordinator.skipToNext());
     }
 
     private void observePlayback() {
@@ -219,20 +253,22 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateMiniPlayer(@Nullable NowPlaying np) {
         FragmentManager fm = getSupportFragmentManager();
-        Fragment overlayOrActive = fm.findFragmentById(R.id.fragment_container);
-        boolean isOverlay = overlayOrActive != null
-                && overlayOrActive.isVisible()
-                && ((overlayOrActive instanceof PlayerFragment)
-                || (overlayOrActive instanceof OnboardingFragment)
-                || (overlayOrActive instanceof SettingsFragment));
+        Fragment top = fm.findFragmentById(R.id.fragment_container);
+        boolean isOverlay = top != null
+                && top.isVisible()
+                && ((top instanceof PlayerFragment)
+                || (top instanceof OnboardingFragment)
+                || (top instanceof SettingsFragment)
+                || (top instanceof BrowserFragment));
 
-        binding.bottomNavContainer.setVisibility(isOverlay ? View.GONE : View.VISIBLE);
+        binding.bottomNavContainer.setVisibility(
+                (top instanceof PlayerFragment || top instanceof OnboardingFragment) && top.isVisible()
+                        ? View.GONE
+                        : View.VISIBLE
+        );
 
-        Fragment browser = fm.findFragmentByTag(TAG_BROWSER);
-        boolean viewingBrowser = !isOverlay && browser != null && browser.isVisible() && selectedTabId == R.id.nav_browser;
-        boolean hideWebMiniOnBrowser = viewingBrowser && np != null && np.sourceType == PlaybackSource.Type.WEB;
-
-        if (np == null || !np.isActive || isOverlay || hideWebMiniOnBrowser) {
+        boolean hideMiniForBrowser = top instanceof BrowserFragment && top.isVisible();
+        if (np == null || !np.isActive || (top != null && top.isVisible() && (top instanceof PlayerFragment || top instanceof OnboardingFragment)) || hideMiniForBrowser) {
             binding.miniPlayerContainer.setVisibility(View.GONE);
             return;
         }
@@ -256,6 +292,7 @@ public class MainActivity extends AppCompatActivity {
                 np.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play
         );
         binding.btnMiniPlayPause.setEnabled(np.isPlaying() ? np.canPause : np.canPlay);
+        binding.btnMiniNext.setVisibility(np.canSkipNext ? View.VISIBLE : View.GONE);
     }
 
     public void showOnboarding() {
@@ -273,7 +310,7 @@ public class MainActivity extends AppCompatActivity {
         suppressNavSelection = true;
         binding.bottomNav.setSelectedItemId(R.id.nav_home);
         suppressNavSelection = false;
-        switchToMainTab(R.id.nav_home, null);
+        switchToMainTab(R.id.nav_home);
     }
 
     public void openFullPlayer() {
@@ -310,14 +347,13 @@ public class MainActivity extends AppCompatActivity {
                 .commit();
     }
 
-    private void switchToMainTab(@IdRes int tabId, @Nullable String browserUrl) {
+    private void switchToMainTab(@IdRes int tabId) {
         selectedTabId = tabId;
         FragmentManager fm = getSupportFragmentManager();
         if (fm.getBackStackEntryCount() > 0) {
             fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
         }
 
-        // Remove onboarding if still present
         Fragment active = fm.findFragmentById(R.id.fragment_container);
         FragmentTransaction tx = fm.beginTransaction();
         if (active instanceof OnboardingFragment) {
@@ -325,7 +361,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         String targetTag = tagForTab(tabId);
-        String[] allTags = {TAG_HOME, TAG_SEARCH, TAG_LIBRARY, TAG_BROWSER};
+        String[] allTags = {TAG_HOME, TAG_MUSIC, TAG_VIDEO, TAG_CONNECTIONS, TAG_PROFILE};
         for (String tag : allTags) {
             Fragment f = fm.findFragmentByTag(tag);
             if (f != null && !tag.equals(targetTag)) {
@@ -335,13 +371,10 @@ public class MainActivity extends AppCompatActivity {
 
         Fragment target = fm.findFragmentByTag(targetTag);
         if (target == null) {
-            target = createTabFragment(tabId, browserUrl);
+            target = createTabFragment(tabId);
             tx.add(R.id.fragment_container, target, targetTag);
         } else {
             tx.show(target);
-            if (target instanceof BrowserFragment && browserUrl != null && !browserUrl.isEmpty()) {
-                ((BrowserFragment) target).loadInput(browserUrl);
-            }
         }
 
         tx.commit();
@@ -350,17 +383,19 @@ public class MainActivity extends AppCompatActivity {
 
     @NonNull
     private String tagForTab(@IdRes int tabId) {
-        if (tabId == R.id.nav_search) return TAG_SEARCH;
-        if (tabId == R.id.nav_library) return TAG_LIBRARY;
-        if (tabId == R.id.nav_browser) return TAG_BROWSER;
+        if (tabId == R.id.nav_music) return TAG_MUSIC;
+        if (tabId == R.id.nav_video) return TAG_VIDEO;
+        if (tabId == R.id.nav_connections) return TAG_CONNECTIONS;
+        if (tabId == R.id.nav_profile) return TAG_PROFILE;
         return TAG_HOME;
     }
 
     @NonNull
-    private Fragment createTabFragment(@IdRes int tabId, @Nullable String browserUrl) {
-        if (tabId == R.id.nav_search) return new SearchFragment();
-        if (tabId == R.id.nav_library) return new LibraryFragment();
-        if (tabId == R.id.nav_browser) return BrowserFragment.newInstance(browserUrl);
+    private Fragment createTabFragment(@IdRes int tabId) {
+        if (tabId == R.id.nav_music) return new LibraryFragment();
+        if (tabId == R.id.nav_video) return new VideoFragment();
+        if (tabId == R.id.nav_connections) return new ConnectionsFragment();
+        if (tabId == R.id.nav_profile) return new ProfileFragment();
         return new HomeFragment();
     }
 }

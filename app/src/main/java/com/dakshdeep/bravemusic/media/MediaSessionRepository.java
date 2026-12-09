@@ -18,20 +18,39 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.dakshdeep.bravemusic.data.repository.LibraryRepository;
+import com.dakshdeep.bravemusic.data.repository.PreferenceManager;
 import com.dakshdeep.bravemusic.models.NowPlaying;
+import com.dakshdeep.bravemusic.playback.PlaybackSource;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class MediaSessionRepository {
 
     private static final String TAG = "MediaSessionRepo";
     private static volatile MediaSessionRepository instance;
 
+    private static final Map<String, String> PACKAGE_SERVICE_MAP = new HashMap<>();
+    static {
+        PACKAGE_SERVICE_MAP.put("com.spotify.music", "spotify");
+        PACKAGE_SERVICE_MAP.put("com.google.android.apps.youtube.music", "ytm");
+        PACKAGE_SERVICE_MAP.put("com.google.android.youtube", "youtube");
+        PACKAGE_SERVICE_MAP.put("com.apple.android.music", "apple");
+        PACKAGE_SERVICE_MAP.put("com.netflix.mediaclient", "netflix");
+        PACKAGE_SERVICE_MAP.put("com.amazon.avod.thirdpartyclient", "prime");
+        PACKAGE_SERVICE_MAP.put("com.soundcloud.android", "soundcloud");
+        for (String pkg : BrowserLauncher.SUPPORTED_BRAVE_PACKAGES) {
+            PACKAGE_SERVICE_MAP.put(pkg, "brave");
+        }
+    }
+
     private final Context appContext;
     private final MediaSessionManager sessionManager;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final LibraryRepository libraryRepository;
+    private final PreferenceManager preferenceManager;
 
     private final MutableLiveData<NowPlaying> nowPlayingLiveData = new MutableLiveData<>(NowPlaying.empty());
     private final MutableLiveData<Boolean> permissionGrantedLiveData = new MutableLiveData<>(false);
@@ -66,6 +85,7 @@ public class MediaSessionRepository {
         this.appContext = context.getApplicationContext();
         this.sessionManager = (MediaSessionManager) appContext.getSystemService(Context.MEDIA_SESSION_SERVICE);
         this.libraryRepository = LibraryRepository.getInstance(appContext);
+        this.preferenceManager = new PreferenceManager(appContext);
     }
 
     public static MediaSessionRepository getInstance(@NonNull Context context) {
@@ -143,6 +163,15 @@ public class MediaSessionRepository {
         clearActiveController();
     }
 
+    private boolean isPackageEnabled(@NonNull String pkg) {
+        if (appContext.getPackageName().equals(pkg)) return false;
+        String serviceKey = PACKAGE_SERVICE_MAP.get(pkg);
+        if (serviceKey != null) {
+            return preferenceManager.isServiceConnected(serviceKey, true);
+        }
+        return true;
+    }
+
     private void onActiveSessionsChanged(@Nullable List<MediaController> controllers) {
         if (controllers == null || controllers.isEmpty()) {
             ambiguousSessionsLiveData.postValue(new ArrayList<>());
@@ -150,24 +179,23 @@ public class MediaSessionRepository {
             return;
         }
 
-        List<MediaController> braveControllers = new ArrayList<>();
+        List<MediaController> eligible = new ArrayList<>();
         for (MediaController controller : controllers) {
-            if (BrowserLauncher.SUPPORTED_BRAVE_PACKAGES.contains(controller.getPackageName())) {
-                braveControllers.add(controller);
+            if (isPackageEnabled(controller.getPackageName())) {
+                eligible.add(controller);
             }
         }
 
-        if (braveControllers.isEmpty()) {
+        if (eligible.isEmpty()) {
             ambiguousSessionsLiveData.postValue(new ArrayList<>());
             clearActiveController();
             return;
         }
 
-        ambiguousSessionsLiveData.postValue(braveControllers.size() > 1 ? braveControllers : new ArrayList<>());
+        ambiguousSessionsLiveData.postValue(eligible.size() > 1 ? eligible : new ArrayList<>());
 
-        // Deterministic selection: prefer actively playing session, else keep current if still valid, else first
         MediaController selected = null;
-        for (MediaController c : braveControllers) {
+        for (MediaController c : eligible) {
             PlaybackState ps = c.getPlaybackState();
             if (ps != null && (ps.getState() == PlaybackState.STATE_PLAYING
                     || ps.getState() == PlaybackState.STATE_BUFFERING)) {
@@ -177,7 +205,7 @@ public class MediaSessionRepository {
         }
 
         if (selected == null && activeController != null) {
-            for (MediaController c : braveControllers) {
+            for (MediaController c : eligible) {
                 if (c.getSessionToken().equals(activeController.getSessionToken())) {
                     selected = c;
                     break;
@@ -186,7 +214,7 @@ public class MediaSessionRepository {
         }
 
         if (selected == null) {
-            selected = braveControllers.get(0);
+            selected = eligible.get(0);
         }
 
         selectController(selected);
@@ -249,24 +277,44 @@ public class MediaSessionRepository {
         float speed = state != null ? state.getPlaybackSpeed() : 1.0f;
         long actions = state != null ? state.getActions() : 0L;
 
+        String pkg = activeController.getPackageName();
+        String label = formatExternalSourceLabel(pkg);
+
+        boolean canPlay = (actions & PlaybackState.ACTION_PLAY) != 0
+                || (actions & PlaybackState.ACTION_PLAY_PAUSE) != 0;
+        boolean canPause = (actions & PlaybackState.ACTION_PAUSE) != 0
+                || (actions & PlaybackState.ACTION_PLAY_PAUSE) != 0;
+        boolean canNext = (actions & PlaybackState.ACTION_SKIP_TO_NEXT) != 0;
+        boolean canPrev = (actions & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0;
+        boolean canSeek = (actions & PlaybackState.ACTION_SEEK_TO) != 0 && duration > 0;
+
         NowPlaying snapshot = new NowPlaying(
                 true,
-                activeController.getPackageName(),
+                PlaybackSource.Type.EXTERNAL,
+                label,
+                pkg,
+                "",
                 title,
                 artist,
                 album,
                 artwork,
+                "",
                 pbState,
                 position,
                 duration,
                 updateTime,
                 speed,
-                actions
+                canPlay,
+                canPause,
+                canNext,
+                canPrev,
+                canSeek,
+                false,
+                null
         );
 
         nowPlayingLiveData.postValue(snapshot);
 
-        // Deduplicated local history recording (FR-039)
         if (snapshot.isPlaying() && !"Unknown Title".equals(snapshot.title)) {
             String currentKey = snapshot.getTrackKey();
             if (!currentKey.equals(lastLoggedTrackKey)) {
@@ -276,7 +324,19 @@ public class MediaSessionRepository {
         }
     }
 
-    // Transport Controls (FR-022 to FR-028)
+    @NonNull
+    private static String formatExternalSourceLabel(@NonNull String pkg) {
+        if (pkg.contains("spotify")) return "Streaming via Spotify";
+        if (pkg.contains("youtube.music")) return "Streaming via YT Music";
+        if (pkg.contains("youtube")) return "Streaming via YouTube";
+        if (pkg.contains("apple")) return "Streaming via Apple Music";
+        if (pkg.contains("netflix")) return "Watching via Netflix";
+        if (pkg.contains("avod")) return "Watching via Prime Video";
+        if (pkg.contains("soundcloud")) return "Streaming via SoundCloud";
+        if (pkg.contains("brave")) return "Streaming via Brave";
+        return "External Session";
+    }
+
     public void play() {
         if (activeController != null) {
             activeController.getTransportControls().play();

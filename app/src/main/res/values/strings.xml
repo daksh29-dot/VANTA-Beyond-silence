@@ -58,7 +58,7 @@
     <string name="search_clear_filters">Reset Search</string>
 
     <!-- Library Screen -->
-    <string name="library_title">Your Library</string>
+    <string name="library_title">Music &amp; Library</string>
     <string name="library_subtitle">Local collections &amp; external session history</string>
     <string name="library_chip_all">All</string>
     <string name="library_chip_favourites">Favourites</string>

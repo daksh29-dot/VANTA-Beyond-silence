@@ -4,9 +4,9 @@
     android:id="@+id/player_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_dark">
+    android:background="@drawable/bg_screen_gradient">
 
-    <!-- Blurred Album Art Background (SRS 4.2.2, 4.8) -->
+    <!-- Blurred Album Art Backdrop -->
     <ImageView
         android:id="@+id/iv_player_bg_blur"
         android:layout_width="match_parent"
@@ -15,67 +15,65 @@
         android:scaleType="centerCrop"
         android:visibility="gone" />
 
-    <!-- Readability Gradient Overlay -->
+    <!-- Midnight Readability Scrim -->
     <View
-        android:id="@+id/view_player_scrim"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#B8090B0A" />
+        android:background="#B00B0E14" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/player_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:padding="20dp">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="16dp">
 
+        <!-- Top Bar: Down Chevron | "Now Playing" | More Options (Matches Screen 2) -->
         <ImageButton
             android:id="@+id/btn_back"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_glass_chip"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_back"
-            android:padding="12dp"
-            android:src="@drawable/ic_back"
+            android:src="@drawable/ic_chevron_down"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:tint="@color/text_primary" />
 
         <TextView
-            android:id="@+id/tv_player_source"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_source_badge"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="5dp"
-            android:text="NOW PLAYING"
-            android:textColor="@color/accent_primary"
-            android:textSize="11sp"
+            android:text="Now Playing"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="@id/btn_back"
-            app:layout_constraintEnd_toStartOf="@id/btn_favourite"
+            app:layout_constraintEnd_toStartOf="@id/btn_player_more"
             app:layout_constraintStart_toEndOf="@id/btn_back"
             app:layout_constraintTop_toTopOf="@id/btn_back" />
 
         <ImageButton
-            android:id="@+id/btn_favourite"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_glass_chip"
-            android:contentDescription="@string/cd_favourite"
-            android:padding="12dp"
-            android:src="@drawable/ic_favorite_border"
+            android:id="@+id/btn_player_more"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="More options"
+            android:src="@drawable/ic_more_horiz"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:tint="@color/text_primary" />
 
+        <!-- Square Artwork Card + Floating Source Pill (Matches Screen 2) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_artwork"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginVertical="20dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="14dp"
             app:cardBackgroundColor="@color/surface_elevated"
-            app:cardCornerRadius="22dp"
-            app:cardElevation="14dp"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="12dp"
             app:layout_constraintBottom_toTopOf="@id/tv_player_error"
             app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintEnd_toEndOf="parent"
@@ -84,203 +82,353 @@
             app:strokeColor="@color/glass_stroke"
             app:strokeWidth="1dp">
 
-            <ImageView
-                android:id="@+id/iv_player_artwork"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_artwork_placeholder"
-                android:contentDescription="@string/cd_artwork"
-                android:scaleType="centerCrop"
-                android:src="@drawable/ic_music_note" />
+                android:layout_height="match_parent">
+
+                <ImageView
+                    android:id="@+id/iv_player_artwork"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_artwork_placeholder"
+                    android:contentDescription="@string/cd_artwork"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_music_note" />
+
+                <!-- Floating "Streaming via ..." Badge Inside Artwork Top-Right -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="12dp"
+                    android:background="@drawable/bg_source_badge"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp">
+
+                    <View
+                        android:id="@+id/view_source_dot"
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:background="@color/spotify_green" />
+
+                    <TextView
+                        android:id="@+id/tv_player_source"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="Streaming via StreamSync"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </FrameLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:id="@+id/tv_player_error"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="6dp"
             android:background="@color/error_bg"
             android:paddingHorizontal="12dp"
-            android:paddingVertical="8dp"
+            android:paddingVertical="6dp"
             android:textColor="@color/error_text"
             android:textSize="12sp"
             android:visibility="gone"
-            app:layout_constraintBottom_toTopOf="@id/tv_player_title"
+            app:layout_constraintBottom_toTopOf="@id/title_row"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
-        <TextView
-            android:id="@+id/tv_player_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:text="Unknown Title"
-            android:textColor="@color/text_primary"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toTopOf="@id/tv_player_artist"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <TextView
-            android:id="@+id/tv_player_artist"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Unknown Artist"
-            android:textColor="@color/text_secondary"
-            android:textSize="16sp"
-            app:layout_constraintBottom_toTopOf="@id/tv_player_album"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <TextView
-            android:id="@+id/tv_player_album"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/text_tertiary"
-            android:textSize="13sp"
-            app:layout_constraintBottom_toTopOf="@id/seek_bar"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <SeekBar
-            android:id="@+id/seek_bar"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:layout_constraintBottom_toTopOf="@id/tv_position"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <TextView
-            android:id="@+id/tv_position"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="0:00"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            app:layout_constraintBottom_toTopOf="@id/controls_card"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <TextView
-            android:id="@+id/tv_duration"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="0:00"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            app:layout_constraintBottom_toTopOf="@id/controls_card"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-        <!-- Glassmorphism Playback Controls Card -->
+        <!-- Title + Artist + Add/Favourite Actions -->
         <LinearLayout
-            android:id="@+id/controls_card"
+            android:id="@+id/title_row"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:layout_marginBottom="8dp"
-            android:background="@drawable/bg_glass_mini_player"
-            android:orientation="vertical"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="12dp"
-            app:layout_constraintBottom_toBottomOf="parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toTopOf="@id/seek_bar"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent">
 
             <LinearLayout
-                android:id="@+id/controls_row"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="horizontal">
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-                <ImageButton
-                    android:id="@+id/btn_shuffle"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Toggle shuffle"
-                    android:src="@drawable/ic_shuffle"
-                    app:tint="@color/text_secondary" />
-
-                <ImageButton
-                    android:id="@+id/btn_previous"
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
-                    android:layout_marginHorizontal="6dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_previous"
-                    android:src="@drawable/ic_previous"
-                    app:tint="@color/text_primary" />
-
-                <com.google.android.material.floatingactionbutton.FloatingActionButton
-                    android:id="@+id/btn_play_pause"
-                    android:layout_width="wrap_content"
+                <TextView
+                    android:id="@+id/tv_player_title"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:contentDescription="@string/cd_play_pause"
-                    android:src="@drawable/ic_play"
-                    app:fabCustomSize="64dp"
-                    app:tint="#071008" />
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Midnight Echoes"
+                    android:textColor="@color/text_primary"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
 
-                <ImageButton
-                    android:id="@+id/btn_next"
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
-                    android:layout_marginHorizontal="6dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_next"
-                    android:src="@drawable/ic_next"
-                    app:tint="@color/text_primary" />
+                <TextView
+                    android:id="@+id/tv_player_artist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Ready to play"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
 
-                <ImageButton
-                    android:id="@+id/btn_repeat"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Cycle repeat mode"
-                    android:src="@drawable/ic_repeat"
-                    app:tint="@color/text_secondary" />
+                <TextView
+                    android:id="@+id/tv_player_album"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
             </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btn_favourite"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_favourite"
+                android:src="@drawable/ic_favorite_border"
+                app:tint="@color/text_primary" />
+
+            <ImageButton
+                android:id="@+id/btn_add_to_playlist"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_glass_chip"
+                android:contentDescription="Add to playlist"
+                android:padding="8dp"
+                android:src="@drawable/ic_add"
+                app:tint="@color/text_primary" />
+        </LinearLayout>
+
+        <!-- Seekbar + Time Labels -->
+        <SeekBar
+            android:id="@+id/seek_bar"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:progressBackgroundTint="#40FFFFFF"
+            android:progressTint="#FFFFFF"
+            android:thumbTint="#FFFFFF"
+            app:layout_constraintBottom_toTopOf="@id/time_row"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/time_row"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toTopOf="@id/controls_row"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <TextView
+                android:id="@+id/tv_position"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="0:00"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tv_duration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0:00"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Transport Row with Large White Play/Pause Circle (Matches Screen 2) -->
+        <LinearLayout
+            android:id="@+id/controls_row"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toTopOf="@id/waveform_view"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <ImageButton
+                android:id="@+id/btn_shuffle"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Toggle shuffle"
+                android:src="@drawable/ic_shuffle"
+                app:tint="@color/text_secondary" />
+
+            <ImageButton
+                android:id="@+id/btn_previous"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginHorizontal="10dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_previous"
+                android:src="@drawable/ic_previous"
+                app:tint="@color/text_primary" />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/btn_play_pause"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="14dp"
+                android:backgroundTint="#FFFFFF"
+                android:contentDescription="@string/cd_play_pause"
+                android:src="@drawable/ic_play"
+                app:borderWidth="0dp"
+                app:fabCustomSize="62dp"
+                app:tint="#0B0E14" />
+
+            <ImageButton
+                android:id="@+id/btn_next"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginHorizontal="10dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_next"
+                android:src="@drawable/ic_next"
+                app:tint="@color/text_primary" />
+
+            <ImageButton
+                android:id="@+id/btn_repeat"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Cycle repeat mode"
+                android:src="@drawable/ic_repeat"
+                app:tint="@color/text_secondary" />
+        </LinearLayout>
+
+        <!-- Live Symmetric Audio Waveform (Matches Screen 2) -->
+        <com.dakshdeep.bravemusic.ui.player.WaveformVisualizerView
+            android:id="@+id/waveform_view"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginTop="10dp"
+            app:layout_constraintBottom_toTopOf="@id/card_lyrics"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <!-- Lyrics Expandable Card (Matches Screen 2) -->
+        <LinearLayout
+            android:id="@+id/card_lyrics"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_glass_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
+            app:layout_constraintBottom_toTopOf="@id/bar_stream_source"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:orientation="horizontal">
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_queue"
-                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                <TextView
                     android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:text="Queue"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
-                    app:icon="@drawable/ic_playlist"
-                    app:iconTint="@color/text_secondary" />
+                    android:layout_height="wrap_content"
+                    android:text="Lyrics &amp; Queue"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_add_to_playlist"
-                    style="@style/Widget.MaterialComponents.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:layout_marginStart="12dp"
-                    android:text="Add to Playlist"
+                <TextView
+                    android:id="@+id/tv_lyrics_preview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Tap to view track notes &amp; upcoming queue"
                     android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
-                    app:icon="@drawable/ic_add"
-                    app:iconTint="@color/text_secondary" />
+                    android:textSize="11sp" />
             </LinearLayout>
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="Expand lyrics and queue"
+                android:src="@drawable/ic_expand_arrows"
+                app:tint="@color/text_secondary" />
         </LinearLayout>
+
+        <!-- Stream Source Switcher Bar (Matches Screen 2) -->
+        <LinearLayout
+            android:id="@+id/bar_stream_source"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_glass_mini_player"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Stream Source"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="6dp"
+                android:background="@color/spotify_green" />
+
+            <View
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="6dp"
+                android:background="@color/apple_pink" />
+
+            <View
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="8dp"
+                android:background="@color/soundcloud_orange" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="Switch stream source"
+                android:src="@drawable/ic_chevron_down"
+                app:tint="@color/text_secondary" />
+        </LinearLayout>
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </FrameLayout>

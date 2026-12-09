@@ -1,40 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Core Dark Palette (SRS 4.2.1) -->
-    <color name="bg_dark">#090B0A</color>
-    <color name="bg_gradient_top">#131C17</color>
-    <color name="surface_dark">#141816</color>
-    <color name="surface_elevated">#1D2420</color>
-    <color name="surface_card_alt">#18201C</color>
+    <!-- StreamSync Midnight Navy-Slate Dark Palette -->
+    <color name="bg_dark">#0B0E14</color>
+    <color name="bg_gradient_top">#131A29</color>
+    <color name="surface_dark">#141923</color>
+    <color name="surface_elevated">#1B2230</color>
+    <color name="surface_card_alt">#18202C</color>
 
-    <!-- Glassmorphism Surfaces (SRS 4.2.3) -->
-    <color name="surface_glass">#E0151B18</color>
-    <color name="surface_glass_elevated">#EB1C2420</color>
-    <color name="surface_glass_light">#1AFFFFFF</color>
-    <color name="glass_stroke">#26FFFFFF</color>
+    <!-- Glassmorphism & Card Surfaces -->
+    <color name="surface_glass">#EA131823</color>
+    <color name="surface_glass_elevated">#F01A2130</color>
+    <color name="surface_glass_light">#1CFFFFFF</color>
+    <color name="glass_stroke">#24FFFFFF</color>
     <color name="glass_stroke_subtle">#16FFFFFF</color>
 
-    <!-- Accents (preserving legacy token names + new semantic tokens) -->
-    <color name="accent_primary">#1ED760</color>
-    <color name="accent_primary_muted">#221ED760</color>
+    <!-- Brand & Service Accents -->
+    <color name="accent_primary">#38BDF8</color>
+    <color name="accent_secondary">#818CF8</color>
+    <color name="accent_primary_muted">#2238BDF8</color>
     <color name="accent_orange">#1ED760</color>
     <color name="spotify_green">#1ED760</color>
-    <color name="card_tint">#212C24</color>
+    <color name="netflix_red">#E50914</color>
+    <color name="prime_blue">#00A8E1</color>
+    <color name="apple_pink">#FA243C</color>
+    <color name="soundcloud_orange">#FF5500</color>
+    <color name="card_tint">#1E2738</color>
 
-    <!-- Typography Colors (SRS 4.2.4 & 4.11 Contrast) -->
-    <color name="text_primary">#F7FAF8</color>
-    <color name="text_secondary">#A3AEA7</color>
-    <color name="text_tertiary">#738078</color>
+    <!-- Typography Colors -->
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_tertiary">#64748B</color>
 
-    <!-- Semantic Status Colors -->
+    <!-- Semantic Status -->
     <color name="warning_bg">#2A2114</color>
     <color name="warning_stroke">#66FFB74D</color>
     <color name="warning_text">#FFCC80</color>
     <color name="error_bg">#2C1619</color>
     <color name="error_text">#FF8A80</color>
 
-    <!-- Navigation & Chip States -->
-    <color name="nav_selected">#1ED760</color>
-    <color name="nav_unselected">#99A49D</color>
-    <color name="nav_indicator">#261ED760</color>
+    <!-- Bottom Nav Bar -->
+    <color name="nav_bar_bg">#111622</color>
+    <color name="nav_selected">#FFFFFF</color>
+    <color name="nav_unselected">#64748B</color>
+    <color name="nav_indicator">#1FFFFFFF</color>
 </resources>

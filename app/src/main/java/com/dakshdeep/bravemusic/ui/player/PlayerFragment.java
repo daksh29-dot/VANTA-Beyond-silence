@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -25,6 +26,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
 import androidx.media3.common.Player;
 
+import com.dakshdeep.bravemusic.MainActivity;
 import com.dakshdeep.bravemusic.R;
 import com.dakshdeep.bravemusic.data.local.PlaylistEntity;
 import com.dakshdeep.bravemusic.data.local.TrackEntity;
@@ -33,6 +35,7 @@ import com.dakshdeep.bravemusic.data.repository.PreferenceManager;
 import com.dakshdeep.bravemusic.databinding.FragmentPlayerBinding;
 import com.dakshdeep.bravemusic.models.NowPlaying;
 import com.dakshdeep.bravemusic.playback.PlaybackCoordinator;
+import com.dakshdeep.bravemusic.playback.PlaybackSource;
 import com.dakshdeep.bravemusic.playback.nativeplayer.NativePlayerController;
 import com.dakshdeep.bravemusic.utils.ArtworkLoader;
 import com.dakshdeep.bravemusic.utils.ThemePaletteExtractor;
@@ -40,7 +43,6 @@ import com.dakshdeep.bravemusic.utils.ThemePaletteExtractor;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.Executors;
 
 public class PlayerFragment extends Fragment {
@@ -91,14 +93,22 @@ public class PlayerFragment extends Fragment {
             return insets;
         });
 
+        GradientDrawable dot = new GradientDrawable();
+        dot.setShape(GradientDrawable.OVAL);
+        dot.setColor(ContextCompat.getColor(requireContext(), R.color.spotify_green));
+        binding.viewSourceDot.setBackground(dot);
+
         binding.btnBack.setOnClickListener(v -> requireActivity().getSupportFragmentManager().popBackStack());
         binding.btnPlayPause.setOnClickListener(v -> coordinator.togglePlayPause());
         binding.btnNext.setOnClickListener(v -> coordinator.skipToNext());
         binding.btnPrevious.setOnClickListener(v -> coordinator.skipToPrevious());
         binding.btnShuffle.setOnClickListener(v -> nativePlayer.toggleShuffle());
         binding.btnRepeat.setOnClickListener(v -> nativePlayer.cycleRepeatMode());
-        binding.btnQueue.setOnClickListener(v -> showQueueDialog());
         binding.btnAddToPlaylist.setOnClickListener(v -> showAddToPlaylistDialog());
+
+        binding.btnPlayerMore.setOnClickListener(v -> showMoreMenu());
+        binding.cardLyrics.setOnClickListener(v -> showLyricsAndQueueSheet());
+        binding.barStreamSource.setOnClickListener(v -> showStreamSourcePicker());
 
         binding.btnFavourite.setOnClickListener(v -> {
             if (currentSnapshot.isActive) {
@@ -111,6 +121,9 @@ public class PlayerFragment extends Fragment {
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 if (fromUser) {
                     binding.tvPosition.setText(ThemePaletteExtractor.formatDuration(progress));
+                    if (currentSnapshot.durationMs > 0) {
+                        binding.waveformView.setProgressFraction((float) progress / currentSnapshot.durationMs);
+                    }
                 }
             }
 
@@ -170,7 +183,9 @@ public class PlayerFragment extends Fragment {
         binding.tvPlayerAlbum.setText(np.album);
         binding.tvPlayerAlbum.setVisibility(np.album.isEmpty() ? View.GONE : View.VISIBLE);
         binding.tvDuration.setText(ThemePaletteExtractor.formatDuration(np.durationMs));
-        binding.tvPlayerSource.setText(np.sourceLabel.toUpperCase(Locale.US));
+        binding.tvPlayerSource.setText(np.sourceLabel);
+
+        binding.waveformView.setPlaying(np.isPlaying());
 
         if (np.errorMessage != null && !np.errorMessage.isEmpty()) {
             binding.tvPlayerError.setVisibility(View.VISIBLE);
@@ -190,7 +205,7 @@ public class PlayerFragment extends Fragment {
             applyArtworkEffects(null, np.getTrackKey());
         }
 
-        // Capability-aware controls
+        // White Play/Pause button (matches Screen 2)
         binding.btnPlayPause.setImageResource(np.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play);
         boolean playPauseEnabled = np.isActive && (np.isPlaying() ? np.canPause : np.canPlay);
         binding.btnPlayPause.setEnabled(playPauseEnabled);
@@ -206,7 +221,6 @@ public class PlayerFragment extends Fragment {
         binding.btnShuffle.setAlpha(np.isActive && np.canShuffleRepeat ? 1.0f : 0.35f);
         binding.btnRepeat.setEnabled(np.isActive && np.canShuffleRepeat);
         binding.btnRepeat.setAlpha(np.isActive && np.canShuffleRepeat ? 1.0f : 0.35f);
-        binding.btnQueue.setEnabled(np.isActive && np.canShuffleRepeat);
 
         binding.seekBar.setEnabled(np.isActive && np.canSeek);
         binding.seekBar.setMax((int) Math.max(1L, np.durationMs));
@@ -264,9 +278,7 @@ public class PlayerFragment extends Fragment {
                     if (binding == null) return;
                     currentAccentColor = accent;
                     binding.playerRoot.setBackgroundColor(bgTint);
-                    binding.btnPlayPause.setBackgroundTintList(ColorStateList.valueOf(accent));
-                    binding.seekBar.setProgressTintList(ColorStateList.valueOf(accent));
-                    binding.seekBar.setThumbTintList(ColorStateList.valueOf(accent));
+                    binding.waveformView.setAccentColor(0xFFFFFFFF);
                 }
         );
 
@@ -285,30 +297,85 @@ public class PlayerFragment extends Fragment {
         }
     }
 
-    private void showQueueDialog() {
-        List<TrackEntity> queue = nativePlayer.getQueue().getValue();
-        if (queue == null || queue.isEmpty()) {
-            Toast.makeText(requireContext(), "No active native queue.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        String[] titles = new String[queue.size()];
-        Integer curIdx = nativePlayer.getCurrentQueueIndex().getValue();
-        int active = curIdx != null ? curIdx : -1;
-        for (int i = 0; i < queue.size(); i++) {
-            TrackEntity t = queue.get(i);
-            titles[i] = (i == active ? "▶ " : (i + 1) + ". ") + t.title + " — " + t.artist;
-        }
+    private void showMoreMenu() {
+        String[] options = {"View Queue", "Add to Playlist", "Switch Stream Source", "Play Stream URL"};
         new AlertDialog.Builder(requireContext())
-                .setTitle("Up Next (" + queue.size() + ")")
-                .setItems(titles, (d, which) -> nativePlayer.skipToQueueIndex(which))
-                .setNegativeButton("Close", null)
+                .setTitle(currentSnapshot.title)
+                .setItems(options, (d, which) -> {
+                    if (which == 0) showLyricsAndQueueSheet();
+                    else if (which == 1) showAddToPlaylistDialog();
+                    else if (which == 2) showStreamSourcePicker();
+                    else if (getActivity() instanceof MainActivity) {
+                        ((MainActivity) getActivity()).showPlayStreamDialog();
+                    }
+                })
+                .show();
+    }
+
+    private void showLyricsAndQueueSheet() {
+        List<TrackEntity> queue = nativePlayer.getQueue().getValue();
+        if (queue != null && !queue.isEmpty()) {
+            String[] titles = new String[queue.size()];
+            Integer curIdx = nativePlayer.getCurrentQueueIndex().getValue();
+            int active = curIdx != null ? curIdx : -1;
+            for (int i = 0; i < queue.size(); i++) {
+                TrackEntity t = queue.get(i);
+                titles[i] = (i == active ? "▶ " : (i + 1) + ". ") + t.title + " — " + t.artist;
+            }
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Up Next (" + queue.size() + " tracks)")
+                    .setItems(titles, (d, which) -> nativePlayer.skipToQueueIndex(which))
+                    .setNegativeButton("Close", null)
+                    .show();
+        } else {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Track Info & Lyrics")
+                    .setMessage("Title: " + currentSnapshot.title
+                            + "\nArtist: " + currentSnapshot.artist
+                            + (currentSnapshot.album.isEmpty() ? "" : "\nAlbum: " + currentSnapshot.album)
+                            + "\nSource: " + currentSnapshot.sourceLabel
+                            + "\n\nSynchronized lyrics are displayed when supplied by a media track or connected lyric provider.")
+                    .setPositiveButton("OK", null)
+                    .show();
+        }
+    }
+
+    private void showStreamSourcePicker() {
+        String[] sources = {
+                "YouTube Music (In-App Web)",
+                "SoundCloud (In-App Web)",
+                "Nightride FM (Native Stream)",
+                "Radio Paradise (Native Stream)",
+                "Play Direct Stream URL",
+                "Manage Connected Services"
+        };
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Select Stream Source")
+                .setItems(sources, (d, which) -> {
+                    if (!(getActivity() instanceof MainActivity)) return;
+                    MainActivity act = (MainActivity) getActivity();
+                    if (which == 0) {
+                        act.openInAppBrowser("https://music.youtube.com/");
+                    } else if (which == 1) {
+                        act.openInAppBrowser("https://soundcloud.com/");
+                    } else if (which == 2) {
+                        coordinator.playDirectStream("https://stream.nightride.fm/nightride.m4a", "Nightride FM");
+                    } else if (which == 3) {
+                        coordinator.playDirectStream("https://stream.radioparadise.com/aac-320", "Radio Paradise");
+                    } else if (which == 4) {
+                        act.showPlayStreamDialog();
+                    } else {
+                        requireActivity().getSupportFragmentManager().popBackStack();
+                        act.navigateToTab(R.id.nav_connections);
+                    }
+                })
                 .show();
     }
 
     private void showAddToPlaylistDialog() {
         if (!currentSnapshot.isActive) return;
         if (cachedPlaylists.isEmpty()) {
-            Toast.makeText(requireContext(), "Create a playlist in Library first.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), "Create a playlist in Music tab first.", Toast.LENGTH_SHORT).show();
             return;
         }
         String[] names = new String[cachedPlaylists.size()];
@@ -335,6 +402,9 @@ public class PlayerFragment extends Fragment {
         if (currentSnapshot.durationMs > 0) {
             pos = Math.min(pos, currentSnapshot.durationMs);
             binding.seekBar.setProgress((int) pos);
+            binding.waveformView.setProgressFraction((float) pos / currentSnapshot.durationMs);
+        } else {
+            binding.waveformView.setProgressFraction(0.5f);
         }
         binding.tvPosition.setText(ThemePaletteExtractor.formatDuration(pos));
     }
