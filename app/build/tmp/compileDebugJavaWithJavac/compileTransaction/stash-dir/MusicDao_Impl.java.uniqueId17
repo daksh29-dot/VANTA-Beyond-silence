@@ -1,0 +1,455 @@
+package com.dakshdeep.bravemusic.data.local;
+
+import android.database.Cursor;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+import androidx.room.EntityInsertionAdapter;
+import androidx.room.RoomDatabase;
+import androidx.room.RoomSQLiteQuery;
+import androidx.room.SharedSQLiteStatement;
+import androidx.room.util.CursorUtil;
+import androidx.room.util.DBUtil;
+import androidx.sqlite.db.SupportSQLiteStatement;
+import java.lang.Boolean;
+import java.lang.Class;
+import java.lang.Exception;
+import java.lang.Integer;
+import java.lang.Override;
+import java.lang.String;
+import java.lang.SuppressWarnings;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.Callable;
+import javax.annotation.processing.Generated;
+
+@Generated("androidx.room.RoomProcessor")
+@SuppressWarnings({"unchecked", "deprecation"})
+public final class MusicDao_Impl implements MusicDao {
+  private final RoomDatabase __db;
+
+  private final EntityInsertionAdapter<TrackEntity> __insertionAdapterOfTrackEntity;
+
+  private final EntityInsertionAdapter<HistoryEntity> __insertionAdapterOfHistoryEntity;
+
+  private final EntityInsertionAdapter<FavouriteEntity> __insertionAdapterOfFavouriteEntity;
+
+  private final SharedSQLiteStatement __preparedStmtOfRemoveFavourite;
+
+  private final SharedSQLiteStatement __preparedStmtOfClearHistory;
+
+  private final SharedSQLiteStatement __preparedStmtOfClearFavourites;
+
+  private final SharedSQLiteStatement __preparedStmtOfClearTracks;
+
+  public MusicDao_Impl(@NonNull final RoomDatabase __db) {
+    this.__db = __db;
+    this.__insertionAdapterOfTrackEntity = new EntityInsertionAdapter<TrackEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR REPLACE INTO `tracks` (`trackId`,`title`,`artist`,`album`,`durationMs`,`sourcePackage`,`lastObservedAt`) VALUES (?,?,?,?,?,?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          final TrackEntity entity) {
+        if (entity.trackId == null) {
+          statement.bindNull(1);
+        } else {
+          statement.bindString(1, entity.trackId);
+        }
+        if (entity.title == null) {
+          statement.bindNull(2);
+        } else {
+          statement.bindString(2, entity.title);
+        }
+        if (entity.artist == null) {
+          statement.bindNull(3);
+        } else {
+          statement.bindString(3, entity.artist);
+        }
+        if (entity.album == null) {
+          statement.bindNull(4);
+        } else {
+          statement.bindString(4, entity.album);
+        }
+        statement.bindLong(5, entity.durationMs);
+        if (entity.sourcePackage == null) {
+          statement.bindNull(6);
+        } else {
+          statement.bindString(6, entity.sourcePackage);
+        }
+        statement.bindLong(7, entity.lastObservedAt);
+      }
+    };
+    this.__insertionAdapterOfHistoryEntity = new EntityInsertionAdapter<HistoryEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR ABORT INTO `listening_history` (`historyId`,`trackId`,`observedAt`) VALUES (nullif(?, 0),?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          final HistoryEntity entity) {
+        statement.bindLong(1, entity.historyId);
+        if (entity.trackId == null) {
+          statement.bindNull(2);
+        } else {
+          statement.bindString(2, entity.trackId);
+        }
+        statement.bindLong(3, entity.observedAt);
+      }
+    };
+    this.__insertionAdapterOfFavouriteEntity = new EntityInsertionAdapter<FavouriteEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR IGNORE INTO `favourites` (`trackId`,`createdAt`) VALUES (?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          final FavouriteEntity entity) {
+        if (entity.trackId == null) {
+          statement.bindNull(1);
+        } else {
+          statement.bindString(1, entity.trackId);
+        }
+        statement.bindLong(2, entity.createdAt);
+      }
+    };
+    this.__preparedStmtOfRemoveFavourite = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM favourites WHERE trackId = ?";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfClearHistory = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM listening_history";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfClearFavourites = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM favourites";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfClearTracks = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM tracks";
+        return _query;
+      }
+    };
+  }
+
+  @Override
+  public void upsertTrack(final TrackEntity track) {
+    __db.assertNotSuspendingTransaction();
+    __db.beginTransaction();
+    try {
+      __insertionAdapterOfTrackEntity.insert(track);
+      __db.setTransactionSuccessful();
+    } finally {
+      __db.endTransaction();
+    }
+  }
+
+  @Override
+  public void insertHistory(final HistoryEntity history) {
+    __db.assertNotSuspendingTransaction();
+    __db.beginTransaction();
+    try {
+      __insertionAdapterOfHistoryEntity.insert(history);
+      __db.setTransactionSuccessful();
+    } finally {
+      __db.endTransaction();
+    }
+  }
+
+  @Override
+  public void addFavourite(final FavouriteEntity favourite) {
+    __db.assertNotSuspendingTransaction();
+    __db.beginTransaction();
+    try {
+      __insertionAdapterOfFavouriteEntity.insert(favourite);
+      __db.setTransactionSuccessful();
+    } finally {
+      __db.endTransaction();
+    }
+  }
+
+  @Override
+  public void removeFavourite(final String trackId) {
+    __db.assertNotSuspendingTransaction();
+    final SupportSQLiteStatement _stmt = __preparedStmtOfRemoveFavourite.acquire();
+    int _argIndex = 1;
+    if (trackId == null) {
+      _stmt.bindNull(_argIndex);
+    } else {
+      _stmt.bindString(_argIndex, trackId);
+    }
+    try {
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
+    } finally {
+      __preparedStmtOfRemoveFavourite.release(_stmt);
+    }
+  }
+
+  @Override
+  public void clearHistory() {
+    __db.assertNotSuspendingTransaction();
+    final SupportSQLiteStatement _stmt = __preparedStmtOfClearHistory.acquire();
+    try {
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
+    } finally {
+      __preparedStmtOfClearHistory.release(_stmt);
+    }
+  }
+
+  @Override
+  public void clearFavourites() {
+    __db.assertNotSuspendingTransaction();
+    final SupportSQLiteStatement _stmt = __preparedStmtOfClearFavourites.acquire();
+    try {
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
+    } finally {
+      __preparedStmtOfClearFavourites.release(_stmt);
+    }
+  }
+
+  @Override
+  public void clearTracks() {
+    __db.assertNotSuspendingTransaction();
+    final SupportSQLiteStatement _stmt = __preparedStmtOfClearTracks.acquire();
+    try {
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
+    } finally {
+      __preparedStmtOfClearTracks.release(_stmt);
+    }
+  }
+
+  @Override
+  public LiveData<Boolean> isFavourite(final String trackId) {
+    final String _sql = "SELECT EXISTS(SELECT 1 FROM favourites WHERE trackId = ?)";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);
+    int _argIndex = 1;
+    if (trackId == null) {
+      _statement.bindNull(_argIndex);
+    } else {
+      _statement.bindString(_argIndex, trackId);
+    }
+    return __db.getInvalidationTracker().createLiveData(new String[] {"favourites"}, false, new Callable<Boolean>() {
+      @Override
+      @Nullable
+      public Boolean call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final Boolean _result;
+          if (_cursor.moveToFirst()) {
+            final Integer _tmp;
+            if (_cursor.isNull(0)) {
+              _tmp = null;
+            } else {
+              _tmp = _cursor.getInt(0);
+            }
+            _result = _tmp == null ? null : _tmp != 0;
+          } else {
+            _result = null;
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+        }
+      }
+
+      @Override
+      protected void finalize() {
+        _statement.release();
+      }
+    });
+  }
+
+  @Override
+  public LiveData<List<TrackEntity>> getRecentHistory() {
+    final String _sql = "SELECT t.* FROM tracks t INNER JOIN listening_history h ON t.trackId = h.trackId ORDER BY h.observedAt DESC LIMIT 50";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    return __db.getInvalidationTracker().createLiveData(new String[] {"tracks",
+        "listening_history"}, false, new Callable<List<TrackEntity>>() {
+      @Override
+      @Nullable
+      public List<TrackEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfTrackId = CursorUtil.getColumnIndexOrThrow(_cursor, "trackId");
+          final int _cursorIndexOfTitle = CursorUtil.getColumnIndexOrThrow(_cursor, "title");
+          final int _cursorIndexOfArtist = CursorUtil.getColumnIndexOrThrow(_cursor, "artist");
+          final int _cursorIndexOfAlbum = CursorUtil.getColumnIndexOrThrow(_cursor, "album");
+          final int _cursorIndexOfDurationMs = CursorUtil.getColumnIndexOrThrow(_cursor, "durationMs");
+          final int _cursorIndexOfSourcePackage = CursorUtil.getColumnIndexOrThrow(_cursor, "sourcePackage");
+          final int _cursorIndexOfLastObservedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "lastObservedAt");
+          final List<TrackEntity> _result = new ArrayList<TrackEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final TrackEntity _item;
+            final String _tmpTrackId;
+            if (_cursor.isNull(_cursorIndexOfTrackId)) {
+              _tmpTrackId = null;
+            } else {
+              _tmpTrackId = _cursor.getString(_cursorIndexOfTrackId);
+            }
+            final String _tmpTitle;
+            if (_cursor.isNull(_cursorIndexOfTitle)) {
+              _tmpTitle = null;
+            } else {
+              _tmpTitle = _cursor.getString(_cursorIndexOfTitle);
+            }
+            final String _tmpArtist;
+            if (_cursor.isNull(_cursorIndexOfArtist)) {
+              _tmpArtist = null;
+            } else {
+              _tmpArtist = _cursor.getString(_cursorIndexOfArtist);
+            }
+            final String _tmpAlbum;
+            if (_cursor.isNull(_cursorIndexOfAlbum)) {
+              _tmpAlbum = null;
+            } else {
+              _tmpAlbum = _cursor.getString(_cursorIndexOfAlbum);
+            }
+            final long _tmpDurationMs;
+            _tmpDurationMs = _cursor.getLong(_cursorIndexOfDurationMs);
+            final String _tmpSourcePackage;
+            if (_cursor.isNull(_cursorIndexOfSourcePackage)) {
+              _tmpSourcePackage = null;
+            } else {
+              _tmpSourcePackage = _cursor.getString(_cursorIndexOfSourcePackage);
+            }
+            final long _tmpLastObservedAt;
+            _tmpLastObservedAt = _cursor.getLong(_cursorIndexOfLastObservedAt);
+            _item = new TrackEntity(_tmpTrackId,_tmpTitle,_tmpArtist,_tmpAlbum,_tmpDurationMs,_tmpSourcePackage,_tmpLastObservedAt);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+        }
+      }
+
+      @Override
+      protected void finalize() {
+        _statement.release();
+      }
+    });
+  }
+
+  @Override
+  public LiveData<List<TrackEntity>> getFavourites() {
+    final String _sql = "SELECT t.* FROM tracks t INNER JOIN favourites f ON t.trackId = f.trackId ORDER BY f.createdAt DESC";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    return __db.getInvalidationTracker().createLiveData(new String[] {"tracks",
+        "favourites"}, false, new Callable<List<TrackEntity>>() {
+      @Override
+      @Nullable
+      public List<TrackEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfTrackId = CursorUtil.getColumnIndexOrThrow(_cursor, "trackId");
+          final int _cursorIndexOfTitle = CursorUtil.getColumnIndexOrThrow(_cursor, "title");
+          final int _cursorIndexOfArtist = CursorUtil.getColumnIndexOrThrow(_cursor, "artist");
+          final int _cursorIndexOfAlbum = CursorUtil.getColumnIndexOrThrow(_cursor, "album");
+          final int _cursorIndexOfDurationMs = CursorUtil.getColumnIndexOrThrow(_cursor, "durationMs");
+          final int _cursorIndexOfSourcePackage = CursorUtil.getColumnIndexOrThrow(_cursor, "sourcePackage");
+          final int _cursorIndexOfLastObservedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "lastObservedAt");
+          final List<TrackEntity> _result = new ArrayList<TrackEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final TrackEntity _item;
+            final String _tmpTrackId;
+            if (_cursor.isNull(_cursorIndexOfTrackId)) {
+              _tmpTrackId = null;
+            } else {
+              _tmpTrackId = _cursor.getString(_cursorIndexOfTrackId);
+            }
+            final String _tmpTitle;
+            if (_cursor.isNull(_cursorIndexOfTitle)) {
+              _tmpTitle = null;
+            } else {
+              _tmpTitle = _cursor.getString(_cursorIndexOfTitle);
+            }
+            final String _tmpArtist;
+            if (_cursor.isNull(_cursorIndexOfArtist)) {
+              _tmpArtist = null;
+            } else {
+              _tmpArtist = _cursor.getString(_cursorIndexOfArtist);
+            }
+            final String _tmpAlbum;
+            if (_cursor.isNull(_cursorIndexOfAlbum)) {
+              _tmpAlbum = null;
+            } else {
+              _tmpAlbum = _cursor.getString(_cursorIndexOfAlbum);
+            }
+            final long _tmpDurationMs;
+            _tmpDurationMs = _cursor.getLong(_cursorIndexOfDurationMs);
+            final String _tmpSourcePackage;
+            if (_cursor.isNull(_cursorIndexOfSourcePackage)) {
+              _tmpSourcePackage = null;
+            } else {
+              _tmpSourcePackage = _cursor.getString(_cursorIndexOfSourcePackage);
+            }
+            final long _tmpLastObservedAt;
+            _tmpLastObservedAt = _cursor.getLong(_cursorIndexOfLastObservedAt);
+            _item = new TrackEntity(_tmpTrackId,_tmpTitle,_tmpArtist,_tmpAlbum,_tmpDurationMs,_tmpSourcePackage,_tmpLastObservedAt);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+        }
+      }
+
+      @Override
+      protected void finalize() {
+        _statement.release();
+      }
+    });
+  }
+
+  @NonNull
+  public static List<Class<?>> getRequiredConverters() {
+    return Collections.emptyList();
+  }
+}

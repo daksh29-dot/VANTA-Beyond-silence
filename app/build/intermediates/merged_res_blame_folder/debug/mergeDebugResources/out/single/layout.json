@@ -1,0 +1,50 @@
+[
+    {
+        "merged": "com.dakshdeep.bravemusic.app-mergeDebugResources-39:/layout/item_search_header.xml",
+        "source": "com.dakshdeep.bravemusic.app-main-42:/layout/item_search_header.xml"
+    },
+    {
+        "merged": "com.dakshdeep.bravemusic.app-mergeDebugResources-39:/layout/fragment_browser.xml",
+        "source": "com.dakshdeep.bravemusic.app-main-42:/layout/fragment_browser.xml"
+    },
+    {
+        "merged": "com.dakshdeep.bravemusic.app-mergeDebugResources-39:/layout/fragment_player.xml",
+        "source": "com.dakshdeep.bravemusic.app-main-42:/layout/fragment_player.xml"
+    },
+    {
+        "merged": "com.dakshdeep.bravemusic.app-mergeDebugResources-39:/layout/fragment_library.xml",
+        "source": "com.dakshdeep.bravemusic.app-main-42:/layout/fragment_library.xml"
+    },
+    {
+        "merged": "com.dakshdeep.bravemusic.app-mergeDebugResources-39:/layout/item_track.xml",
+        "source": "com.dakshdeep.bravemusic.app-main-42:/layout/item_track.xml"
+    },
+    {
+        "merged": "com.dakshdeep.bravemusic.app-mergeDebugResources-39:/layout/fragment_onboarding.xml",
+        "source": "com.dakshdeep.bravemusic.app-main-42:/layout/fragment_onboarding.xml"
+    },
+    {
+        "merged": "com.dakshdeep.bravemusic.app-mergeDebugResources-39:/layout/fragment_search.xml",
+        "source": "com.dakshdeep.bravemusic.app-main-42:/layout/fragment_search.xml"
+    },
+    {
+        "merged": "com.dakshdeep.bravemusic.app-mergeDebugResources-39:/layout/fragment_settings.xml",
+        "source": "com.dakshdeep.bravemusic.app-main-42:/layout/fragment_settings.xml"
+    },
+    {
+        "merged": "com.dakshdeep.bravemusic.app-mergeDebugResources-39:/layout/item_portal_card.xml",
+        "source": "com.dakshdeep.bravemusic.app-main-42:/layout/item_portal_card.xml"
+    },
+    {
+        "merged": "com.dakshdeep.bravemusic.app-mergeDebugResources-39:/layout/activity_native_video.xml",
+        "source": "com.dakshdeep.bravemusic.app-main-42:/layout/activity_native_video.xml"
+    },
+    {
+        "merged": "com.dakshdeep.bravemusic.app-mergeDebugResources-39:/layout/fragment_home.xml",
+        "source": "com.dakshdeep.bravemusic.app-main-42:/layout/fragment_home.xml"
+    },
+    {
+        "merged": "com.dakshdeep.bravemusic.app-mergeDebugResources-39:/layout/activity_main.xml",
+        "source": "com.dakshdeep.bravemusic.app-main-42:/layout/activity_main.xml"
+    }
+]

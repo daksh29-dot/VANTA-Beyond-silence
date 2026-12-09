@@ -1,0 +1,255 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.dakshdeep.bravemusic"
+4    android:versionCode="1"
+5    android:versionName="1.0.0-rc1" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="34" />
+10
+11    <!-- Network & In-App Web / Stream Playback -->
+12    <uses-permission android:name="android.permission.INTERNET" />
+12-->D:\BraveMusic\app\src\main\AndroidManifest.xml:5:5-67
+12-->D:\BraveMusic\app\src\main\AndroidManifest.xml:5:22-64
+13    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+13-->D:\BraveMusic\app\src\main\AndroidManifest.xml:6:5-79
+13-->D:\BraveMusic\app\src\main\AndroidManifest.xml:6:22-76
+14    <uses-permission android:name="android.permission.WAKE_LOCK" />
+14-->D:\BraveMusic\app\src\main\AndroidManifest.xml:7:5-68
+14-->D:\BraveMusic\app\src\main\AndroidManifest.xml:7:22-65
+15
+16    <!-- Background Native Media Playback -->
+17    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+17-->D:\BraveMusic\app\src\main\AndroidManifest.xml:10:5-77
+17-->D:\BraveMusic\app\src\main\AndroidManifest.xml:10:22-74
+18    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+18-->D:\BraveMusic\app\src\main\AndroidManifest.xml:11:5-92
+18-->D:\BraveMusic\app\src\main\AndroidManifest.xml:11:22-89
+19    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+19-->D:\BraveMusic\app\src\main\AndroidManifest.xml:12:5-77
+19-->D:\BraveMusic\app\src\main\AndroidManifest.xml:12:22-74
+20
+21    <!-- Local Audio & Video Discovery -->
+22    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+22-->D:\BraveMusic\app\src\main\AndroidManifest.xml:15:5-75
+22-->D:\BraveMusic\app\src\main\AndroidManifest.xml:15:22-72
+23    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+23-->D:\BraveMusic\app\src\main\AndroidManifest.xml:16:5-75
+23-->D:\BraveMusic\app\src\main\AndroidManifest.xml:16:22-72
+24    <uses-permission
+24-->D:\BraveMusic\app\src\main\AndroidManifest.xml:17:5-19:38
+25        android:name="android.permission.READ_EXTERNAL_STORAGE"
+25-->D:\BraveMusic\app\src\main\AndroidManifest.xml:18:9-64
+26        android:maxSdkVersion="32" />
+26-->D:\BraveMusic\app\src\main\AndroidManifest.xml:19:9-35
+27
+28    <!-- Android 11+ Package Visibility for optional external Brave / Browser handoff -->
+29    <queries>
+29-->D:\BraveMusic\app\src\main\AndroidManifest.xml:22:5-31:15
+30        <package android:name="com.brave.browser" />
+30-->D:\BraveMusic\app\src\main\AndroidManifest.xml:23:9-53
+30-->D:\BraveMusic\app\src\main\AndroidManifest.xml:23:18-50
+31        <package android:name="com.brave.browser_beta" />
+31-->D:\BraveMusic\app\src\main\AndroidManifest.xml:24:9-58
+31-->D:\BraveMusic\app\src\main\AndroidManifest.xml:24:18-55
+32        <package android:name="com.brave.browser_nightly" />
+32-->D:\BraveMusic\app\src\main\AndroidManifest.xml:25:9-61
+32-->D:\BraveMusic\app\src\main\AndroidManifest.xml:25:18-58
+33
+34        <intent>
+34-->D:\BraveMusic\app\src\main\AndroidManifest.xml:26:9-30:18
+35            <action android:name="android.intent.action.VIEW" />
+35-->D:\BraveMusic\app\src\main\AndroidManifest.xml:27:13-65
+35-->D:\BraveMusic\app\src\main\AndroidManifest.xml:27:21-62
+36
+37            <category android:name="android.intent.category.BROWSABLE" />
+37-->D:\BraveMusic\app\src\main\AndroidManifest.xml:28:13-74
+37-->D:\BraveMusic\app\src\main\AndroidManifest.xml:28:23-71
+38
+39            <data android:scheme="https" />
+39-->D:\BraveMusic\app\src\main\AndroidManifest.xml:29:13-44
+39-->D:\BraveMusic\app\src\main\AndroidManifest.xml:29:19-41
+40        </intent>
+41    </queries>
+42
+43    <permission
+43-->[androidx.core:core:1.13.0] C:\Users\dakshdeep\.gradle\caches\transforms-4\906753b1313d0d6416aa8391cc212691\transformed\core-1.13.0\AndroidManifest.xml:22:5-24:47
+44        android:name="com.dakshdeep.bravemusic.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+44-->[androidx.core:core:1.13.0] C:\Users\dakshdeep\.gradle\caches\transforms-4\906753b1313d0d6416aa8391cc212691\transformed\core-1.13.0\AndroidManifest.xml:23:9-81
+45        android:protectionLevel="signature" />
+45-->[androidx.core:core:1.13.0] C:\Users\dakshdeep\.gradle\caches\transforms-4\906753b1313d0d6416aa8391cc212691\transformed\core-1.13.0\AndroidManifest.xml:24:9-44
+46
+47    <uses-permission android:name="com.dakshdeep.bravemusic.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+47-->[androidx.core:core:1.13.0] C:\Users\dakshdeep\.gradle\caches\transforms-4\906753b1313d0d6416aa8391cc212691\transformed\core-1.13.0\AndroidManifest.xml:26:5-97
+47-->[androidx.core:core:1.13.0] C:\Users\dakshdeep\.gradle\caches\transforms-4\906753b1313d0d6416aa8391cc212691\transformed\core-1.13.0\AndroidManifest.xml:26:22-94
+48
+49    <application
+49-->D:\BraveMusic\app\src\main\AndroidManifest.xml:33:5-81:19
+50        android:allowBackup="false"
+50-->D:\BraveMusic\app\src\main\AndroidManifest.xml:34:9-36
+51        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+51-->[androidx.core:core:1.13.0] C:\Users\dakshdeep\.gradle\caches\transforms-4\906753b1313d0d6416aa8391cc212691\transformed\core-1.13.0\AndroidManifest.xml:28:18-86
+52        android:debuggable="true"
+53        android:extractNativeLibs="false"
+54        android:icon="@drawable/ic_music_note"
+54-->D:\BraveMusic\app\src\main\AndroidManifest.xml:35:9-47
+55        android:label="@string/app_name"
+55-->D:\BraveMusic\app\src\main\AndroidManifest.xml:36:9-41
+56        android:roundIcon="@drawable/ic_music_note"
+56-->D:\BraveMusic\app\src\main\AndroidManifest.xml:37:9-52
+57        android:supportsRtl="true"
+57-->D:\BraveMusic\app\src\main\AndroidManifest.xml:38:9-35
+58        android:theme="@style/Theme.BraveMusic"
+58-->D:\BraveMusic\app\src\main\AndroidManifest.xml:39:9-48
+59        android:usesCleartextTraffic="false" >
+59-->D:\BraveMusic\app\src\main\AndroidManifest.xml:40:9-45
+60        <activity
+60-->D:\BraveMusic\app\src\main\AndroidManifest.xml:42:9-51:20
+61            android:name="com.dakshdeep.bravemusic.MainActivity"
+61-->D:\BraveMusic\app\src\main\AndroidManifest.xml:43:13-41
+62            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+62-->D:\BraveMusic\app\src\main\AndroidManifest.xml:44:13-91
+63            android:exported="true"
+63-->D:\BraveMusic\app\src\main\AndroidManifest.xml:45:13-36
+64            android:launchMode="singleTop" >
+64-->D:\BraveMusic\app\src\main\AndroidManifest.xml:46:13-43
+65            <intent-filter>
+65-->D:\BraveMusic\app\src\main\AndroidManifest.xml:47:13-50:29
+66                <action android:name="android.intent.action.MAIN" />
+66-->D:\BraveMusic\app\src\main\AndroidManifest.xml:48:17-69
+66-->D:\BraveMusic\app\src\main\AndroidManifest.xml:48:25-66
+67
+68                <category android:name="android.intent.category.LAUNCHER" />
+68-->D:\BraveMusic\app\src\main\AndroidManifest.xml:49:17-77
+68-->D:\BraveMusic\app\src\main\AndroidManifest.xml:49:27-74
+69            </intent-filter>
+70        </activity>
+71
+72        <!-- Native Video & Picture-in-Picture Activity (SRS M6) -->
+73        <activity
+73-->D:\BraveMusic\app\src\main\AndroidManifest.xml:54:9-59:55
+74            android:name="com.dakshdeep.bravemusic.ui.video.NativeVideoActivity"
+74-->D:\BraveMusic\app\src\main\AndroidManifest.xml:55:13-57
+75            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+75-->D:\BraveMusic\app\src\main\AndroidManifest.xml:56:13-91
+76            android:exported="false"
+76-->D:\BraveMusic\app\src\main\AndroidManifest.xml:57:13-37
+77            android:supportsPictureInPicture="true"
+77-->D:\BraveMusic\app\src\main\AndroidManifest.xml:58:13-52
+78            android:theme="@style/Theme.BraveMusic" />
+78-->D:\BraveMusic\app\src\main\AndroidManifest.xml:59:13-52
+79
+80        <!-- Native Media3 Background Playback Service (SRS M3/M4) -->
+81        <service
+81-->D:\BraveMusic\app\src\main\AndroidManifest.xml:62:9-69:19
+82            android:name="com.dakshdeep.bravemusic.service.MediaPlaybackService"
+82-->D:\BraveMusic\app\src\main\AndroidManifest.xml:63:13-57
+83            android:exported="true"
+83-->D:\BraveMusic\app\src\main\AndroidManifest.xml:64:13-36
+84            android:foregroundServiceType="mediaPlayback" >
+84-->D:\BraveMusic\app\src\main\AndroidManifest.xml:65:13-58
+85            <intent-filter>
+85-->D:\BraveMusic\app\src\main\AndroidManifest.xml:66:13-68:29
+86                <action android:name="androidx.media3.session.MediaSessionService" />
+86-->D:\BraveMusic\app\src\main\AndroidManifest.xml:67:17-86
+86-->D:\BraveMusic\app\src\main\AndroidManifest.xml:67:25-83
+87            </intent-filter>
+88        </service>
+89
+90        <!-- Optional Authorized External MediaSession Discovery (Preserved) -->
+91        <service
+91-->D:\BraveMusic\app\src\main\AndroidManifest.xml:72:9-80:19
+92            android:name="com.dakshdeep.bravemusic.media.MediaAccessService"
+92-->D:\BraveMusic\app\src\main\AndroidManifest.xml:73:13-53
+93            android:exported="true"
+93-->D:\BraveMusic\app\src\main\AndroidManifest.xml:74:13-36
+94            android:label="@string/app_name"
+94-->D:\BraveMusic\app\src\main\AndroidManifest.xml:75:13-45
+95            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" >
+95-->D:\BraveMusic\app\src\main\AndroidManifest.xml:76:13-87
+96            <intent-filter>
+96-->D:\BraveMusic\app\src\main\AndroidManifest.xml:77:13-79:29
+97                <action android:name="android.service.notification.NotificationListenerService" />
+97-->D:\BraveMusic\app\src\main\AndroidManifest.xml:78:17-99
+97-->D:\BraveMusic\app\src\main\AndroidManifest.xml:78:25-96
+98            </intent-filter>
+99        </service>
+100
+101        <provider
+101-->[androidx.emoji2:emoji2:1.3.0] C:\Users\dakshdeep\.gradle\caches\transforms-4\1887968b9453b65aa905f72b1f88a7f7\transformed\emoji2-1.3.0\AndroidManifest.xml:24:9-32:20
+102            android:name="androidx.startup.InitializationProvider"
+102-->[androidx.emoji2:emoji2:1.3.0] C:\Users\dakshdeep\.gradle\caches\transforms-4\1887968b9453b65aa905f72b1f88a7f7\transformed\emoji2-1.3.0\AndroidManifest.xml:25:13-67
+103            android:authorities="com.dakshdeep.bravemusic.androidx-startup"
+103-->[androidx.emoji2:emoji2:1.3.0] C:\Users\dakshdeep\.gradle\caches\transforms-4\1887968b9453b65aa905f72b1f88a7f7\transformed\emoji2-1.3.0\AndroidManifest.xml:26:13-68
+104            android:exported="false" >
+104-->[androidx.emoji2:emoji2:1.3.0] C:\Users\dakshdeep\.gradle\caches\transforms-4\1887968b9453b65aa905f72b1f88a7f7\transformed\emoji2-1.3.0\AndroidManifest.xml:27:13-37
+105            <meta-data
+105-->[androidx.emoji2:emoji2:1.3.0] C:\Users\dakshdeep\.gradle\caches\transforms-4\1887968b9453b65aa905f72b1f88a7f7\transformed\emoji2-1.3.0\AndroidManifest.xml:29:13-31:52
+106                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+106-->[androidx.emoji2:emoji2:1.3.0] C:\Users\dakshdeep\.gradle\caches\transforms-4\1887968b9453b65aa905f72b1f88a7f7\transformed\emoji2-1.3.0\AndroidManifest.xml:30:17-75
+107                android:value="androidx.startup" />
+107-->[androidx.emoji2:emoji2:1.3.0] C:\Users\dakshdeep\.gradle\caches\transforms-4\1887968b9453b65aa905f72b1f88a7f7\transformed\emoji2-1.3.0\AndroidManifest.xml:31:17-49
+108            <meta-data
+108-->[androidx.lifecycle:lifecycle-process:2.8.4] C:\Users\dakshdeep\.gradle\caches\transforms-4\8b41cacede7c40245cc098fa75d91ae2\transformed\lifecycle-process-2.8.4\AndroidManifest.xml:29:13-31:52
+109                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+109-->[androidx.lifecycle:lifecycle-process:2.8.4] C:\Users\dakshdeep\.gradle\caches\transforms-4\8b41cacede7c40245cc098fa75d91ae2\transformed\lifecycle-process-2.8.4\AndroidManifest.xml:30:17-78
+110                android:value="androidx.startup" />
+110-->[androidx.lifecycle:lifecycle-process:2.8.4] C:\Users\dakshdeep\.gradle\caches\transforms-4\8b41cacede7c40245cc098fa75d91ae2\transformed\lifecycle-process-2.8.4\AndroidManifest.xml:31:17-49
+111            <meta-data
+111-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:29:13-31:52
+112                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+112-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:30:17-85
+113                android:value="androidx.startup" />
+113-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:31:17-49
+114        </provider>
+115
+116        <service
+116-->[androidx.room:room-runtime:2.6.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\91eb163e6f4f2be1c84f7aa4e2ef3819\transformed\room-runtime-2.6.1\AndroidManifest.xml:24:9-28:63
+117            android:name="androidx.room.MultiInstanceInvalidationService"
+117-->[androidx.room:room-runtime:2.6.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\91eb163e6f4f2be1c84f7aa4e2ef3819\transformed\room-runtime-2.6.1\AndroidManifest.xml:25:13-74
+118            android:directBootAware="true"
+118-->[androidx.room:room-runtime:2.6.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\91eb163e6f4f2be1c84f7aa4e2ef3819\transformed\room-runtime-2.6.1\AndroidManifest.xml:26:13-43
+119            android:exported="false" />
+119-->[androidx.room:room-runtime:2.6.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\91eb163e6f4f2be1c84f7aa4e2ef3819\transformed\room-runtime-2.6.1\AndroidManifest.xml:27:13-37
+120
+121        <receiver
+121-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:34:9-52:20
+122            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+122-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:35:13-76
+123            android:directBootAware="false"
+123-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:36:13-44
+124            android:enabled="true"
+124-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:37:13-35
+125            android:exported="true"
+125-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:38:13-36
+126            android:permission="android.permission.DUMP" >
+126-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:39:13-57
+127            <intent-filter>
+127-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:40:13-42:29
+128                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+128-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:41:17-91
+128-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:41:25-88
+129            </intent-filter>
+130            <intent-filter>
+130-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:43:13-45:29
+131                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+131-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:44:17-85
+131-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:44:25-82
+132            </intent-filter>
+133            <intent-filter>
+133-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:46:13-48:29
+134                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+134-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:47:17-88
+134-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:47:25-85
+135            </intent-filter>
+136            <intent-filter>
+136-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:49:13-51:29
+137                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+137-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:50:17-95
+137-->[androidx.profileinstaller:profileinstaller:1.3.1] C:\Users\dakshdeep\.gradle\caches\transforms-4\7c763804dde89eb727ed288f84600f33\transformed\profileinstaller-1.3.1\AndroidManifest.xml:50:25-92
+138            </intent-filter>
+139        </receiver>
+140    </application>
+141
+142</manifest>

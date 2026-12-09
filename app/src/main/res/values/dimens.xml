@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_horizontal_padding">18dp</dimen>
+    <dimen name="screen_top_padding">16dp</dimen>
+    <!-- Leaves room below content for floating mini-player + floating bottom nav -->
+    <dimen name="screen_bottom_scroll_padding">164dp</dimen>
+    <dimen name="card_corner_radius">18dp</dimen>
+    <dimen name="card_corner_radius_sm">14dp</dimen>
+    <dimen name="floating_dock_margin">14dp</dimen>
+    <dimen name="floating_nav_radius">28dp</dimen>
+    <dimen name="mini_player_radius">20dp</dimen>
+    <dimen name="touch_target_min">48dp</dimen>
+</resources>
