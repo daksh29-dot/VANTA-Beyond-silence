@@ -1,6 +1,6 @@
 # VANTA-Beyond-silence
 
-BraveMusic 2.0 — All-in-app Android media player combining native AndroidX Media3 audio/video playback, an integrated WebView player, local library & playlists, and optional external media-session control.
+All-in-app Android media player combining native AndroidX Media3 audio/video playback, an integrated WebView player, local library & playlists, and optional external media-session control.
 
 ## Features
 - **All-in-App Playback:** Native Media3 (`ExoPlayer` + `MediaSessionService`) for local audio/video and direct streams, plus an integrated WebView player (`YouTube Music`, SoundCloud, Jamendo, Radio Paradise, Internet Archive, Bandcamp).
